@@ -6,16 +6,16 @@
     <title>Home</title>
     <style>
       h1 {
-        color: rgb(102, 0, 0);
+        color: rgb(240, 71, 128);
         font-size: 50px;
         padding: 10px;
         text-align: center;
         text-shadow: 7px 7px 5px rgba(0, 0, 0, 0.3);
-        border-bottom: 10px solid rgb(124, 0, 0);
+        border-bottom: 10px solid rgb(240, 71, 128);
       }
 
       h2 {
-        color: rgb(102, 0, 0);
+        color: (255, 0, 85);
         font-size: 70px;
         padding: 10px;
         text-align: center;
@@ -27,20 +27,20 @@
         width: 600px;
         margin: 0 auto;
         background-color: rgba(151, 0, 0, 0.253);
-        color: rgb(99, 0, 0);
+        color: rgb(240, 71, 128);
       }
 
       label {
         margin-top: 3px;
         font-weight: bold;
-        color: rgb(117, 0, 0);
+        color: rgb(0, 0, 0);
         margin: 0 auto;
       }
 
       input {
         padding: 8px;
         margin-top: 20px;
-        border: 2px solid #7c0000;
+        border: 2px solid rgb(240, 71, 128);
         border-radius: 100px;
         font-size: 20px;
         margin: 0 auto;
@@ -49,7 +49,7 @@
       button {
         margin-top: 40px;
         padding: 15px;
-        background-color: rgb(102, 0, 0);
+        background-color: rgb(240, 71, 128);
         color: rgb(255, 255, 255);
         border: 2px solid black;
         border-radius: 4px;
@@ -58,14 +58,20 @@
       }
 
       button:hover {
-        background-color: rgb(0, 0, 0);
+        background-color: rgb(255, 23, 100);
+        color: black;
       }
 
       #status {
         font-size: 20px;
-        color: rgb(102, 0, 0);
+        color: rgb(240, 71, 128);
         text-align: center;
         margin-top: 20px;
+      }
+
+      li:hover {
+        background-color: rgb(248, 91, 143);
+        color: black;
       }
     </style>
   </head>
@@ -74,14 +80,12 @@
     <h1>Visão Geral</h1>
 
     <h2>✨Visão Geral dos usuários✨</h2>
-    <div id="status">🙄Carregando...</div>
-    <div id="lista">
-      <!--// A lista de usuários será inserida aqui  -->
-    </div>
+    <div id="status">(❁´◡`❁)Carregando...</div>
+    <div id="lista"></div>
 
     <div>
       <button id="botaoAdicionarusuario" onclick="mostrarFormulario()">
-        + Adicionar Pessoa
+        ➕ Adicionar Pessoa
       </button>
     </div>
 
@@ -95,12 +99,13 @@
       <label> Senha: </label>
       <input type="password" id="senha" name="senha" required />
 
-      <button type="submit" onClick="adicionarPessoa()" required>
+      <button type="submit" onclick="adicionarPessoa(event)" required>
         Adicionar Pessoa
       </button>
     </form>
 
     <script>
+      // Função para carregar as pessoas
       async function carregarPessoas() {
         const response = await fetch("/pessoas");
 
@@ -108,20 +113,26 @@
 
         const elemento = document.getElementById("status");
         if (!response.ok) {
-          elemento.textContetnt = "Não foi possível carregar as pessoas";
+          elemento.textContent = "Não foi possível carregar as pessoas😿";
+          return;
         }
-        elemento.textContent = "Pessoas carregadas com sucesso";
+        elemento.textContent = "💕Pessoas carregadas com sucesso💕";
 
         const pessoas = await response.json();
         console.log("\n Responses:", response, "\n Pessoas:", pessoas);
 
         const container = document.getElementById("lista");
+        container.innerHTML = ""; // Limpa a lista anterior, se necessário
 
         const ul = document.createElement("ul");
         ul.style.border = "2px solid red";
 
-        const li = document.createElement("li");
-        li.style.border = "2px solid blue";
+        if (pessoas.length === 0) {
+          const noUsersMessage = document.createElement("p");
+          noUsersMessage.textContent = "Nenhuma pessoa encontrada.";
+          container.appendChild(noUsersMessage);
+          return;
+        }
 
         for (let c = 0; c < pessoas.length; c++) {
           const pessoa = pessoas[c];
@@ -133,6 +144,7 @@
 
           const span = document.createElement("span");
           span.textContent = texto;
+          span.onclick = () => detalhes(pessoa.id);
 
           const botao = document.createElement("button");
           botao.textContent = "X";
@@ -147,28 +159,28 @@
       }
       carregarPessoas();
 
+      // Função para mostrar/ocultar o formulário
       function mostrarFormulario() {
         const formulario = document.getElementById("formulario");
-        const botaoAdicionarusuario = document.getElementById(
-          "botaoAdicionarusuario"
-        );
+        const botaoAdicionarusuario = document.getElementById("botaoAdicionarusuario");
 
         if (formulario.style.display === "none") {
           botaoAdicionarusuario.innerText = "Ocultar Formulário";
           formulario.style.display = "block";
         } else {
           botaoAdicionarusuario.innerText = "Adicionar Pessoas";
-          botaoAdicionarusuario.style.display = "none";
+          formulario.style.display = "none";
         }
       }
 
-      function adicionarPessoa() {
+      // Função para adicionar uma pessoa
+      function adicionarPessoa(event) {
         event.preventDefault();
         const nome = document.getElementById("nome").value.trim();
         const login = document.getElementById("login").value.trim();
         const senha = document.getElementById("senha").value.trim();
 
-        console.log("NOME: ", nome, "\n LOGIN: ", login, "\n SENHA: ", senha);
+        console.log("NOME:", nome, "LOGIN:", login, "SENHA:", senha);
         console.log("Adicionando pessoa...");
 
         if (!nome || !login || !senha) {
@@ -187,13 +199,14 @@
         if (!ul) {
           ul = document.createElement("ul");
           container.appendChild(ul);
-
-          const li = document.createElement("li");
-          li.textContent = `NOME: ${novaPessoa.nome} -- LOGIN: ${novaPessoa.login} -- SENHA: ${novaPessoa.senha}`;
-          ul.appendChild(li);
         }
+
+        const li = document.createElement("li");
+        li.textContent = `NOME: ${novaPessoa.nome} -- LOGIN: ${novaPessoa.login} -- SENHA: ${novaPessoa.senha}`;
+        ul.appendChild(li);
       }
 
+      // Função para deletar uma pessoa
       async function deletarPessoa(id, li) {
         console.log("Deletando pessoa com id:", id);
 
@@ -203,11 +216,28 @@
 
         if (response.ok) {
           alert("Pessoa deletada com sucesso!");
-        li.remove();
-        
+          li.remove();
         } else {
           alert("Não foi possível deletar a pessoa.");
         }
+      }
+
+      // Função para exibir os detalhes de uma pessoa
+      async function detalhes(id) {
+        const response = await fetch(`/pessoas/${id}`);
+        if (!response.ok) {
+          alert("Erro ao carregar detalhes da pessoa.");
+          return;
+        }
+        const pessoa = await response.json();
+        const detalhes = document.getElementById("detalhes");
+        detalhes.innerHTML = `
+          <h4>Detalhes da pessoa selecionada</h4>
+          <p><strong>ID:</strong> ${pessoa.id}</p>
+          <p><strong>Nome:</strong> ${pessoa.nome}</p>
+          <p><strong>Login:</strong> ${pessoa.login}</p>
+          <p><strong>Senha:</strong> ${pessoa.senha || "(oculta)"}</p>
+        `;
       }
     </script>
   </body>
